@@ -1,79 +1,62 @@
-import type { Category, ProjectStatus, Project, Settings } from "./types";
-
-export const CATEGORIES: Category[] = [
+export const CATEGORY_KEYS = [
   "websites",
-  "stores",
-  "webapps",
-  "islamic",
+  "online-stores",
+  "web-applications",
+  "islamic-websites",
   "dashboards",
   "experimental",
   "other",
-];
+] as const;
 
-export const STATUSES: ProjectStatus[] = ["completed", "in-development", "coming-soon"];
+export type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
-export const TECH_SUGGESTIONS = [
-  "HTML5",
-  "CSS3",
-  "JavaScript",
-  "TypeScript",
-  "React",
-  "Vite",
-  "Tailwind CSS",
-  "Node.js",
-  "Express",
-  "Python",
-  "Flask",
-  "MongoDB",
-  "PostgreSQL",
-  "GitHub Pages",
-  "REST APIs",
-  "Responsive Design",
-  "Firebase",
-  "Stripe",
-  "Chart.js",
-];
+export const CATEGORY_LABELS: Record<CategoryKey, { en: string; ar: string }> = {
+  websites: { en: "Websites", ar: "مواقع" },
+  "online-stores": { en: "Online Stores", ar: "متاجر إلكترونية" },
+  "web-applications": { en: "Web Applications", ar: "تطبيقات ويب" },
+  "islamic-websites": { en: "Islamic Websites", ar: "مواقع إسلامية" },
+  dashboards: { en: "Dashboards", ar: "لوحات تحكم" },
+  experimental: { en: "Experimental Projects", ar: "مشاريع تجريبية" },
+  other: { en: "Other Projects", ar: "مشاريع أخرى" },
+};
 
-export const DEFAULT_SETTINGS: Settings = {
-  ownerName: "Medo JR 99",
-  email: "hello@example.com",
-  whatsapp: "+10000000000",
+export const STATUS_KEYS = ["completed", "in-development", "coming-soon"] as const;
+
+export type StatusKey = (typeof STATUS_KEYS)[number];
+
+export const STATUS_LABELS: Record<StatusKey, { en: string; ar: string }> = {
+  completed: { en: "Completed", ar: "مكتمل" },
+  "in-development": { en: "In Development", ar: "قيد التطوير" },
+  "coming-soon": { en: "Coming Soon", ar: "قريباً" },
+};
+
+export const SETTING_KEYS = [
+  "email",
+  "github",
+  "whatsapp",
+  "linkedin",
+  "instagram",
+  "x",
+  "experience_years",
+] as const;
+
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
+/** Editable placeholders – the admin dashboard overrides these values. */
+export const DEFAULT_SETTINGS: Record<SettingKey, string> = {
+  email: "your.email@example.com",
   github: "https://github.com/meedojr1",
-  linkedin: "",
-  x: "",
-  instagram: "",
-  yearsExperience: 1.5,
+  whatsapp: "https://wa.me/201000000000",
+  linkedin: "https://linkedin.com/in/your-profile",
+  instagram: "https://instagram.com/your-handle",
+  x: "https://x.com/your-handle",
+  experience_years: "1.5",
 };
 
-/** Only verified, real project data is seeded. Add new projects from the admin dashboard. */
-export const SEED_PROJECTS: Project[] = [
-  {
-    id: "medo-jr-99-islamic",
-    title: "MEDO JR 99 ISLAMIC",
-    titleAr: "ميدو جونيور 99 الإسلامي",
-    description:
-      "A modern Islamic website designed as a clean, fast and elegant digital space, with a responsive interface that looks and works beautifully on every device.",
-    descriptionAr:
-      "موقع إسلامي حديث صُمم كمساحة رقمية أنيقة وسريعة، بواجهة متجاوبة تبدو وتعمل بشكل رائع على جميع الأجهزة.",
-    url: "https://meedojr1.github.io/MEDO-JR-99-ISLAMIC/",
-    category: "islamic",
-    technologies: ["HTML5", "CSS3", "JavaScript", "Responsive Design"],
-    status: "completed",
-    thumbnail:
-      "https://image.thum.io/get/width/1200/crop/750/https://meedojr1.github.io/MEDO-JR-99-ISLAMIC/",
-    screenshot: "",
-    featured: true,
-    visible: true,
-    order: 0,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-];
+export const ISLAMIC_PROJECT_URL = "https://meedojr1.github.io/MEDO-JR-99-ISLAMIC/";
 
-/* Static-hosting fallback credentials (PBKDF2-SHA256, 600k iterations).
-   Used ONLY when the Node server (server/server.mjs) is not reachable. */
-export const STATIC_AUTH = {
-  salt: "medo-jr-99-static-admin-v1",
-  hash: "0c1e0f76d5510e5043503bab63829c444432605bcb5a80c2d9bdc0deffa1a829",
-  iterations: 600000,
-};
+export const SEED_FLAG_KEY = "seed_islamic_v1";
+
+export const SESSION_COOKIE = "medo_admin_session";
+export const LANG_COOKIE = "medo_lang";
+export const THEME_COOKIE = "medo_theme";

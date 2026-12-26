@@ -1,66 +1,79 @@
 # MEDO JR 99 — Digital Studio Platform
 
-Premium showcase and admin platform for **MEDO JR 99** (Digital Studio & Web Development).
-React + Vite + Tailwind CSS frontend, with a dependency-free Node server for the persistent
-database, image uploads and server-side admin authentication.
+Premium bilingual (English / Arabic, RTL-ready) portfolio and project-management platform for the
+**MEDO JR 99** digital studio. Built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS 4**,
+**PostgreSQL (Neon)** via **Drizzle ORM**, and **Vercel Blob** for image uploads.
 
-## Run (full mode: database + uploads + server-side auth)
+Tagline: *Imagine. Create. Develop.*
+
+## Features
+
+- Animated hero, live statistics (computed from the database), featured projects, and a filterable,
+  searchable project gallery with a details modal and external "View Project" links.
+- Dark mode by default with a light-mode toggle; English and Arabic with full RTL layout.
+- Admin dashboard (`/admin`): add, edit, delete projects; upload thumbnails/screenshots; set category,
+  status, technologies, featured flag, visibility, and sort order; edit contact/social settings.
+- Server-side admin authentication with an HMAC-signed, HTTP-only session cookie. All admin API routes
+  are protected and a logout action is included.
+
+## Environment variables
+
+| Name                     | Required | Purpose                                                                 |
+| ------------------------ | -------- | ----------------------------------------------------------------------- |
+| `DATABASE_URL`           | yes      | PostgreSQL connection string (Neon: include `?sslmode=require`).        |
+| `ADMIN_PASSWORD`         | yes      | Admin login password (setup default: `1632010` — change it in production). |
+| `SESSION_SECRET`         | yes      | Long random string (32+ chars) used to sign admin sessions.             |
+| `BLOB_READ_WRITE_TOKEN`  | optional | Enables Vercel Blob uploads (up to 5 MB). Without it, images up to 1 MB are stored inline as data URLs. |
+
+Copy `.env.example` to `.env` for local development. Never commit `.env*` files (they are git-ignored).
+
+Generate a session secret with:
+
+```bash
+openssl rand -hex 32
+```
+
+## Local development
 
 ```bash
 npm install
-npm run build                 # builds the frontend into dist/
-node server/server.mjs        # http://localhost:3000  (PORT=8080 to change)
+npx drizzle-kit push      # creates the tables (projects, site_settings)
+npm run dev
 ```
 
-Open `http://localhost:3000`. The admin area lives at `/admin` (link is in the footer).
+The first request seeds the single real project, **MEDO JR 99 ISLAMIC**
+(https://meedojr1.github.io/MEDO-JR-99-ISLAMIC/), as a featured project. No other sample data is created.
 
-| Path | Purpose |
-| --- | --- |
-| `data/db.json` | Persistent project & settings database (written atomically) |
-| `data/uploads/` | Persistent image uploads (JPG, PNG, WEBP, GIF; max 5 MB; content-checked) |
-| `data/.session-secret` | Auto-generated token signing key (or set `SESSION_SECRET`) |
+Admin area: `http://localhost:3000/admin` (footer link: "Admin").
 
-## Admin password
+## Deploying to Vercel with Neon
 
-The initial password is `1632010`. It is **never stored in plain text**: the server keeps a
-salted scrypt hash. To change it, generate a new hash and start the server with it:
+1. Create a Neon Postgres database and copy its connection string.
+2. Push the schema once from your machine: `DATABASE_URL="<neon-url>" npx drizzle-kit push`.
+3. In Vercel, import this repository and set `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`
+   (and optionally `BLOB_READ_WRITE_TOKEN` after creating a Vercel Blob store).
+4. Deploy. Pages that read data are rendered dynamically, so admin changes appear on the public site immediately.
 
-```bash
-node -e 'const c=require("crypto");const s=c.randomBytes(16).toString("hex");console.log(s+":"+c.scryptSync("NEW_PASSWORD",s,64,{N:16384,r:8,p:1}).toString("hex"))'
-ADMIN_PASSWORD_HASH="<salt>:<hash>" node server/server.mjs
-```
+## Scripts
 
-Or pass `ADMIN_PASSWORD=...` (hashed in memory at startup). Login attempts are rate-limited
-(8 attempts per 15 minutes per IP), sessions are HMAC-signed tokens that expire after 12 hours,
-and logout revokes the token on the server.
+- `npm run dev` — development server
+- `npm run build` — production build (TypeScript + ESLint clean)
+- `npm run start` — run the production build locally
+- `npm run lint` — ESLint
 
-## Static hosting fallback
-
-If only the built `dist/` folder is hosted (no Node server), the site still works in
-**static mode**: projects and settings are stored in the visitor's browser storage, and the admin
-password is verified in the browser with PBKDF2-SHA256 (600k iterations). This mode is convenient
-for previews, but **the Node server is required** for a shared database, shared uploads and
-truly server-side authentication.
-
-## Managing projects
-
-Open `/admin` → **Projects**:
-
-- Add / edit / delete projects (English and Arabic name and description, URL, category, status,
-  technologies, thumbnail and screenshot uploads or image URLs).
-- Toggle **Featured** and **Visible on site**, and reorder with the arrows.
-- **Site Settings** controls years of experience and contact / social links. Placeholder values
-  are flagged on the site until replaced.
-
-Only the verified MEDO JR 99 ISLAMIC project is seeded. All other projects are added from the dashboard.
-
-## Structure
+## Project structure
 
 ```
-server/server.mjs        API, static hosting, auth, database and uploads
-src/lib/api.ts           data layer (server API with static-mode fallback)
-src/lib/store.tsx        language / theme / data providers and router
-src/lib/i18n.ts          English & Arabic dictionary (RTL aware)
-src/components/          public site sections (Hero, Projects, Featured, About, …)
-src/pages/               HomePage, AdminLogin, AdminDashboard
+src/
+  app/
+    page.tsx                  Public homepage
+    admin/page.tsx            Admin (login gate + dashboard)
+    api/projects/             Public project list
+    api/admin/*               Protected admin routes (login, logout, projects, reorder, upload, settings)
+  components/
+    site/                     Public sections (Hero, Stats, Projects, About, Services, Contact, Footer…)
+    admin/                    Login, dashboard, project form, settings form
+    providers/                Language + theme context
+  db/                         Drizzle client and schema
+  lib/                        Auth, validation, data access, i18n, constants
 ```
